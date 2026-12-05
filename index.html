@@ -11,7 +11,7 @@
 
 .voice-welcome{margin:18px auto 0;padding:14px 16px;border:1px solid #52677a;border-radius:14px;background:#102638;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.voice-welcome p{margin:3px 0 0;color:#c4d0d8;font-size:13px}.voice-actions{display:flex;gap:8px;flex-wrap:wrap}.voice-actions button{border:1px solid #8b744d;background:#182d3c;color:#f5d99e;border-radius:9px;padding:9px 12px;font-weight:650;cursor:pointer}.voice-status{font-size:11px;color:#a8b6c1;margin-top:5px}.top-language{display:flex;align-items:center;gap:7px;color:var(--gold2);font-size:12px;font-weight:700;white-space:nowrap}.top-language select{max-width:150px;background:#091824;color:#fff;border:1px solid #8b744d;border-radius:9px;padding:9px 10px;font:inherit;font-size:12px}
 
-/* First-screen welcome: the homepage remains covered until the visitor confirms. */
+/* First-screen welcome: the homepage remains covered until the visitor confirms. */\n.welcome-intro-text{color:#e0e7eb;font-size:clamp(15px,2.5vw,18px);line-height:1.85;margin:0;text-align:left}.welcome-how[hidden]{display:none}
 .welcome-screen{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:22px;background:radial-gradient(ellipse at 50% 0%,#24465b 0%,#07131f 65%);}.welcome-card{width:min(760px,100%);max-height:calc(100dvh - 44px);overflow-y:auto;padding:clamp(22px,5vw,46px);border:1px solid #8b744d;border-radius:24px;background:linear-gradient(145deg,#142b3e,#091824);box-shadow:0 28px 100px #0009;text-align:center}.welcome-mark{width:54px;height:54px;margin:0 auto 14px;border:1px solid #d9b66f;border-radius:16px;display:grid;place-items:center;color:var(--gold);font-size:30px}.welcome-kicker{color:var(--gold);font-size:11px;letter-spacing:.2em;font-weight:800}.welcome-card h1{font-size:clamp(27px,5vw,42px);line-height:1.12;margin:13px 0 17px;color:var(--ink)}.welcome-card>p{color:#e0e7eb;font-size:clamp(14px,2.4vw,17px);line-height:1.8;margin:0}.welcome-how{margin:20px 0;padding:17px 19px;border:1px solid #385064;border-radius:14px;background:#091824;text-align:left}.welcome-how strong{color:var(--gold2);font-size:15px}.welcome-how p{color:#cbd6dd;font-size:14px;line-height:1.75;margin:7px 0 0}.welcome-language-label{display:block;color:#cbd6dd;font-size:13px;margin:14px 0 7px}.welcome-language{width:min(100%,330px);padding:12px 14px;border:1px solid #8b744d;border-radius:10px;background:#091824;color:#fff;font:inherit}.welcome-status{min-height:18px!important;margin:10px 0!important;color:#a8b6c1!important;font-size:11px!important}.welcome-ok{width:min(100%,330px);padding:15px 20px;border:0;border-radius:11px;background:linear-gradient(100deg,#d4a957,#f0d69b);color:#14202a;font-size:16px;font-weight:850;cursor:pointer}.welcome-ok:hover{filter:brightness(1.07)}body.welcome-locked{overflow:hidden} @media(max-width:560px){.welcome-screen{padding:12px}.welcome-card{max-height:calc(100dvh - 24px);padding:22px 17px}.welcome-how{margin:14px 0;padding:13px}}
 
 /* Conversational AI helper */
@@ -23,7 +23,7 @@
 @media(max-width:560px){.ai-chat-panel{right:8px;bottom:76px;width:calc(100vw - 16px);height:min(68dvh,560px)}#voiceGuideDock{right:8px!important;bottom:8px!important}}
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head><body class="welcome-locked">
-<section class="welcome-screen" id="welcomeScreen" aria-label="Welcome"><div class="welcome-card"><div class="welcome-mark">✧</div><div class="welcome-kicker" id="welcomeKicker">YOUR AI TRAVEL ASSISTANT</div><h1 id="welcomeTitle">How to get started</h1><div class="welcome-how"><strong id="welcomeHowTitle">How to use this website</strong><p id="welcomeHowText"></p></div><label class="welcome-language-label" for="welcomeLanguage" id="welcomeLanguageLabel">Choose your language</label><select id="welcomeLanguage" class="welcome-language"><option value="Marathi">मराठी</option><option value="Hindi">हिन्दी</option><option value="English">English</option></select><p class="welcome-status" id="voiceStatus" aria-live="polite">Your voice guide is preparing your instructions.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" class="welcome-ok" id="welcomeOk">OK — Continue</button><button type="button" id="voiceMuteWelcome" style="padding:13px 18px;border:1px solid #8b744d;border-radius:11px;background:#182d3c;color:#f5d99e;font-weight:750;cursor:pointer">Mute voice</button></div></div></section>
+<section class="welcome-screen" id="welcomeScreen" aria-label="Welcome"><div class="welcome-card"><div class="welcome-mark">✧</div><div class="welcome-kicker" id="welcomeKicker">YOUR AI TRAVEL ASSISTANT</div><h1 id="welcomeTitle">Welcome to Your Detailed AI Travel Guide</h1><p id="welcomeIntroText" class="welcome-intro-text"></p><div class="welcome-how" id="welcomeHowPanel" hidden><strong id="welcomeHowTitle">How to use this website</strong><p id="welcomeHowText"></p></div><label class="welcome-language-label" for="welcomeLanguage" id="welcomeLanguageLabel">Choose your language</label><select id="welcomeLanguage" class="welcome-language"><option value="Marathi">मराठी</option><option value="Hindi">हिन्दी</option><option value="English">English</option></select><p class="welcome-status" id="voiceStatus" aria-live="polite">Your voice guide is preparing your instructions.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" class="welcome-ok" id="welcomeOk">OK — Next</button><button type="button" id="voiceMuteWelcome" style="padding:13px 18px;border:1px solid #8b744d;border-radius:11px;background:#182d3c;color:#f5d99e;font-weight:750;cursor:pointer">Mute voice</button></div></div></section>
 <aside id="voiceGuideDock" aria-live="polite" style="position:fixed;right:14px;bottom:14px;z-index:9998;display:none;align-items:center;gap:10px;padding:10px 12px;border:1px solid #8b744d;border-radius:14px;background:#102638;box-shadow:0 8px 30px #0008;color:#f4f2ec;font-size:12px;max-width:calc(100% - 28px)"><span aria-hidden="true">✧</span><span id="voiceGuideDockText">Your AI travel guide is ready.</span><button id="askAiOpen" type="button">Ask AI</button><button id="voiceMuteToggle" type="button" style="border:1px solid #8b744d;background:#182d3c;color:#f5d99e;border-radius:9px;padding:8px 11px;font-weight:700;cursor:pointer">Mute voice</button></aside><section id="aiChatPanel" class="ai-chat-panel" aria-label="Conversational AI travel assistant">
  <div class="ai-chat-head"><div><strong>✧ Ask your AI travel assistant</strong><small>Type any question and get a written answer</small></div><button class="ai-chat-close" id="aiChatClose" type="button" aria-label="Close chat">✕</button></div>
  <div class="ai-chat-messages" id="aiChatMessages" aria-live="polite"><div class="ai-msg assistant">Hello! I'm your travel assistant. Type any question about using this website or planning your journey, and I will reply here in writing.</div></div>
@@ -260,15 +260,19 @@ function startJourneyGuidance(){
  },{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
 }
 $("startJourneyGuidance").addEventListener("click",startJourneyGuidance);
+let welcomeStage=1;
 function updateWelcomeCopy(){
  const lang=languageSelect.value;
  const copy=welcomeCopy[lang]||welcomeCopy.English;
- $("welcomeTitle").textContent=lang==="English"?"How to get started":(lang==="Hindi"?"शुरुआत कैसे करें":"सुरुवात कशी करावी");
+ $("welcomeTitle").textContent=welcomeStage===1?copy.title:copy.howTitle;
+ $("welcomeIntroText").textContent=copy.intro;
+ $("welcomeIntroText").style.display=welcomeStage===1?"block":"none";
+ $("welcomeHowPanel").hidden=welcomeStage!==2;
  $("welcomeHowTitle").textContent=copy.howTitle;
  $("welcomeHowText").textContent=copy.how;
- $("welcomeOk").textContent=copy.ok;
+ $("welcomeOk").textContent=welcomeStage===1?(lang==="English"?"OK — Next":(lang==="Hindi"?"ठीक है — आगे":"ठीक आहे — पुढे")):copy.ok;
  $("welcomeLanguageLabel").textContent=copy.language;
- $("welcomeKicker").textContent=lang==="English"?"YOUR AI TRAVEL ASSISTANT":(lang==="Hindi"?"आपका AI यात्रा सहायक":"तुमचा AI प्रवास सहाय्यक");
+ $("welcomeKicker").textContent=copy.kicker;
  document.documentElement.lang=copy.code;
  return copy;
 }
@@ -277,12 +281,12 @@ function speakWelcome(){
  if(!("speechSynthesis" in window)||welcomeMuted)return;
  const copy=updateWelcomeCopy();
  window.speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(copy.how);
+ const utterance=new SpeechSynthesisUtterance(welcomeStage===1?copy.intro:copy.how);
  utterance.lang=copy.code;utterance.rate=0.88;utterance.pitch=1;
  const voices=window.speechSynthesis.getVoices();
  const match=voices.find(v=>v.lang.toLowerCase()===copy.code.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(copy.code.split("-")[0].toLowerCase()));
  if(match)utterance.voice=match;
- utterance.onstart=()=>{$("voiceStatus").textContent=langStatusText(copy);welcomeSpoken=true;};
+ utterance.onstart=()=>{$("voiceStatus").textContent=welcomeStage===1?copy.kicker:copy.howTitle;welcomeSpoken=true;};
  utterance.onend=()=>{if($("voiceGuideDock"))$("voiceGuideDockText").textContent="I will guide you through each form field. You can mute my voice anytime.";};
  utterance.onerror=()=>{$("voiceStatus").textContent="";};
  window.speechSynthesis.speak(utterance);
@@ -293,7 +297,6 @@ function closeWelcome(){
  document.body.classList.remove("welcome-locked");
  $("voiceGuideDock").style.display="flex";
  $("voiceGuideDockText").textContent="Your AI travel guide is ready to help you fill in the form.";
- if(!welcomeSpoken)speakWelcome();
 }
 function toggleGuideMute(){
  welcomeMuted=!welcomeMuted;
@@ -355,7 +358,13 @@ const fieldGuidance={
  date:"Choose your travel date. Then press Build my journey plan. I will help explain the route information."
 };
 Object.entries(fieldGuidance).forEach(([id,message])=>{const el=$(id);if(el){el.addEventListener("focus",()=>{if(!$("welcomeScreen").style.display||$("welcomeScreen").style.display!=="none")return;$("voiceGuideDockText").textContent=message;guideSpeak(message);});}});
-$("welcomeOk").addEventListener("click",closeWelcome);
+$("welcomeOk").addEventListener("click",()=>{
+ if(welcomeStage===1){
+  welcomeStage=2;welcomeSpoken=false;updateWelcomeCopy();
+  if(!welcomeMuted)speakWelcome();
+  else $("voiceStatus").textContent="";
+ }else closeWelcome();
+});
 $("welcomeLanguage").addEventListener("change",()=>{
  languageSelect.value=$("welcomeLanguage").value;
  topLanguage.value=languageSelect.value;
