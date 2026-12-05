@@ -23,7 +23,8 @@ This is an early functional release, not yet a complete AI travel platform.
 - Public OpenStreetMap geocoding and routing services have usage limits and no uptime guarantee. They are not suitable as an unrestricted production backend.
 - Public transport, trains, buses, flights, ferries, fares, seat availability, schedules, live disruption alerts and ticket booking are not directly integrated. Links open external services.
 - Visa and border guidance is not yet generated or verified by this website. Travellers must confirm requirements with official government and airline sources.
-- There is no connected AI model/backend or live journey chat yet. Do not describe this release as an AI-generated itinerary.
+- The conversational chat panel and voice-input control are present, but Gemini replies are not live until the Cloudflare Worker is deployed, its `GEMINI_API_KEY` secret is set, and the Worker URL is added to `AI_CHAT_API_URL` in `index.html`.
+- The AI assistant helps explain the form and travel-planning concepts. It does not independently verify live fares, schedules, visa rules, weather, bookings or turn-by-turn directions.
 - The form does not submit personal journey data to a server.
 
 ## Next development milestones
@@ -40,4 +41,4 @@ The site is deployed with GitHub Pages through the GitHub Actions workflow in `.
 
 ## Privacy
 
-The current prototype keeps the journey form in the browser. Browser location is requested only after the visitor taps **Use my location**. The site contacts public OpenStreetMap geocoding and OSRM routing services to resolve locations and calculate a road route when the traveller submits a journey.
+The journey form is kept in the browser. Browser location is requested only after the visitor taps **Use my location**. The site contacts public OpenStreetMap geocoding and OSRM routing services to resolve locations and calculate a road route when the traveller submits a journey. When Gemini chat is enabled, the visitor's chat messages and the relevant journey-form fields are sent to the Cloudflare Worker and Google Gemini to generate a response.
