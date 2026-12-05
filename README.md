@@ -1,35 +1,43 @@
 # Your Detailed AI Travel Guide
 
-Tagline: Every journey. Every detail. Every destination.
+**Tagline:** Every journey. Every detail. Every destination.
 
-A premium, mobile-friendly starting point for a global AI travel companion focused on complete door-to-door journeys.
+A mobile-friendly travel planning prototype focused on door-to-door journeys.
 
-## Current release
+## What works in the current release
 
-This repository currently contains a front-end prototype:
-- Responsive landing page and journey request form
-- Optional browser geolocation permission
-- Origin, exact destination, traveller count, date and journey preference fields
-- Clear disclosure that live transport data and bookings are not yet connected
+- Responsive journey form with origin, destination hierarchy, traveller count, travel preference and date.
+- Browser geolocation for the starting point (only after the traveller taps the location button).
+- Country-aware destination search using OpenStreetMap Nominatim.
+- Interactive Leaflet map with selectable destination pin and reverse address lookup.
+- Origin and destination geocoding when a journey is submitted.
+- Estimated road distance and driving duration using the public OSRM routing demo service.
+- Road route geometry displayed on the map.
+- Quick links to Google Maps driving/transit directions, Rome2Rio and Google Flights search.
 
 ## Important limitations
 
-This is not yet a live route planner. It does not currently retrieve schedules, fares, seat availability, visa/entry rules, disruptions or booking inventory. It does not book or pay for travel. Do not treat the form's brief as a confirmed itinerary.
+This is an early functional release, not yet a complete AI travel platform.
 
-## Planned architecture
+- The road route and duration are estimates from a public routing service; traffic, road closures, tolls and local restrictions may not be reflected.
+- Public OpenStreetMap geocoding and routing services have usage limits and no uptime guarantee. They are not suitable as an unrestricted production backend.
+- Public transport, trains, buses, flights, ferries, fares, seat availability, schedules, live disruption alerts and ticket booking are not directly integrated. Links open external services.
+- Visa and border guidance is not yet generated or verified by this website. Travellers must confirm requirements with official government and airline sources.
+- There is no connected AI model/backend or live journey chat yet. Do not describe this release as an AI-generated itinerary.
+- The form does not submit personal journey data to a server.
 
-1. Geocoding and address resolution
-2. Country-aware transport provider adapters (rail, coach, flight, metro, ferry, taxi and walking)
-3. Multimodal itinerary comparison and connection buffers
-4. Source timestamps, confidence labels and estimated-vs-live data separation
-5. Official country entry and transit guidance
-6. User-authorized live journey assistant and disruption monitoring
-7. Provider-authorized booking links or APIs
+## Next development milestones
+
+1. Add a secure backend and connect an AI model using a server-side secret (never expose API keys in browser code).
+2. Integrate reliable transport providers for India, with source timestamps and live-vs-estimate labels.
+3. Add official-source country entry/transit guidance and clear date/passport caveats.
+4. Add international transport provider adapters, disruption monitoring and user-authorized booking hand-offs.
+5. Replace public demo geocoding/routing endpoints with services suitable for production traffic.
 
 ## Deployment
 
-The site is a static HTML prototype. It can be published with GitHub Pages from the repository's main branch using the repository Pages settings (Deploy from a branch, root folder). A production backend and provider credentials will be required for live travel services.
+The site is deployed with GitHub Pages through the GitHub Actions workflow in `.github/workflows/pages.yml`.
 
 ## Privacy
 
-The current prototype does not send journey form data to a server. Browser location is requested only after the visitor taps Use my location.
+The current prototype keeps the journey form in the browser. Browser location is requested only after the visitor taps **Use my location**. The site contacts public OpenStreetMap geocoding and OSRM routing services to resolve locations and calculate a road route when the traveller submits a journey.
