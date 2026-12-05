@@ -197,7 +197,7 @@ document.addEventListener("click",e=>{if(!e.target.closest(".field"))closeAllLoc
 const languageSelect=$("assistantLanguage");
 const topLanguage=$("topLanguage");
 const welcomeLanguage=$("welcomeLanguage");try{const savedLanguage=localStorage.getItem("travelGuideLanguage");if(savedLanguage&&languageSelect.querySelector(`option[value="${CSS.escape(savedLanguage)}"]`))languageSelect.value=savedLanguage;}catch(e){}
-languageSelect.addEventListener("change",()=>{try{localStorage.setItem("travelGuideLanguage",languageSelect.value);}catch(e){}});
+languageSelect.addEventListener("change",()=>{try{localStorage.setItem("travelGuideLanguageManual",languageSelect.value);}catch(e){}});
 topLanguage.addEventListener("change",()=>{languageSelect.value=topLanguage.value;languageSelect.dispatchEvent(new Event("change"));});
 languageSelect.addEventListener("change",()=>{topLanguage.value=languageSelect.value;});
 
@@ -434,7 +434,7 @@ async function detectDefaultLanguage(){
   }
  }catch(e){}
  let saved=null;
- try{saved=localStorage.getItem("travelGuideLanguage");}catch(e){}
+ try{saved=localStorage.getItem("travelGuideLanguageManual");}catch(e){}
  const validOptions=[...languageSelect.options].map(o=>o.value);
  if(saved&&validOptions.includes(saved))languageSelect.value=saved;
  else if(regionalDefault&&validOptions.includes(regionalDefault))languageSelect.value=regionalDefault;
