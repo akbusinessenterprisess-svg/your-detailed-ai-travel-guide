@@ -194,7 +194,7 @@ function mapJourney(origin,destination){
   originMarker=L.marker([origin.lat,origin.lon]).addTo(destinationMap).bindPopup("Starting point");
   destinationMarker=L.marker([destination.lat,destination.lon],{draggable:true}).addTo(destinationMap).bindPopup("Destination");
   destinationMarker.on("dragend",ev=>{const p=ev.target.getLatLng();lookupDestination(p.lat,p.lng);});
-  routeLine=L.polyline([[origin.lat,origin.lon],[destination.lat,destination.lon]],{color:"#e7bd70",weight:4,dashArray:"8 8"}).addTo(destinationMap);
+  routeLine=L.polyline((window.__journeyRouteGeometry||[[origin.lon,origin.lat],[destination.lon,destination.lat]]).map(p=>[p[1],p[0]]),{color:"#e7bd70",weight:4}).addTo(destinationMap);
   destinationMap.fitBounds(L.latLngBounds([[origin.lat,origin.lon],[destination.lat,destination.lon]]),{padding:[35,35]});
  },220);
 }
@@ -204,10 +204,10 @@ async function buildJourney(originText,destinationText,destinationArea){
   const origin=await geocodePlace(originText,null);
   const destination=await geocodePlace([destinationText,destinationArea].filter(Boolean).join(", "),selectedCountryCode||"in");
   mapJourney(origin,destination);
-  const routeUrl="https://router.project-osrm.org/route/v1/driving/"+origin.lon+","+origin.lat+";"+destination.lon+","+destination.lat+"?overview=false&steps=false";
+  const routeUrl="https://router.project-osrm.org/route/v1/driving/"+origin.lon+","+origin.lat+";"+destination.lon+","+destination.lat+"?overview=full&geometries=geojson&steps=false";
   const rr=await fetch(routeUrl);if(!rr.ok)throw new Error("Road route service is unavailable");
   const rd=await rr.json();if(rd.code!=="Ok"||!rd.routes||!rd.routes.length)throw new Error("No road route was returned for these locations");
-  const route=rd.routes[0],km=(route.distance/1000).toFixed(1),hours=Math.floor(route.duration/3600),mins=Math.round((route.duration%3600)/60);
+  const route=rd.routes[0];window.__journeyRouteGeometry=route.geometry&&route.geometry.coordinates;const km=(route.distance/1000).toFixed(1),hours=Math.floor(route.duration/3600),mins=Math.round((route.duration%3600)/60);
   const duration=(hours?hours+" hr ":"")+(mins+" min");
   status.textContent="Road route calculated. Locations matched by OpenStreetMap; confirm the pins before travelling.";
   details.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0"><div style="padding:12px;background:#0a1b29;border:1px solid #294052;border-radius:10px"><small style="color:#a8b6c1">Estimated road distance</small><div style="font-size:23px;color:#f5d99e;font-weight:750">'+km+' km</div></div><div style="padding:12px;background:#0a1b29;border:1px solid #294052;border-radius:10px"><small style="color:#a8b6c1">Estimated driving time</small><div style="font-size:23px;color:#f5d99e;font-weight:750">'+duration+'</div></div></div><p style="font-size:12px;color:#c4d0d8">Start matched: '+origin.label+'</p><p style="font-size:12px;color:#c4d0d8">Destination matched: '+destination.label+'</p><p style="font-size:12px;color:#c4d0d8">Preference: '+$("style").value+' · '+$("travellers").value+' · Date: '+($("date").value||"Not selected")+'</p>';
