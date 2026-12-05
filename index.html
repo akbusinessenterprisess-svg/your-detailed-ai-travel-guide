@@ -245,6 +245,7 @@ async function detectDefaultLanguage(){
  // Browsers may block speech before a user gesture; the visible button is the reliable fallback.
  setTimeout(()=>{if(!welcomeMuted)speakWelcome();},900);
 }
+detectDefaultLanguage();
 
 $("year").textContent=new Date().getFullYear();
 $("locate").addEventListener("click",()=>{const status=$("locationStatus");if(!navigator.geolocation){status.textContent="Location is not supported by this browser. Enter your starting point manually.";return;}status.textContent="Waiting for your location permission…";navigator.geolocation.getCurrentPosition(pos=>{const {latitude,longitude}=pos.coords;$("origin").value=latitude.toFixed(5)+", "+longitude.toFixed(5);status.textContent="Location coordinates added. A map/place lookup will be connected in a later release.";},err=>{status.textContent=err.code===1?"Location permission was not granted. You can enter an address instead.":"Could not get your location. Please enter it manually.";},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});});
