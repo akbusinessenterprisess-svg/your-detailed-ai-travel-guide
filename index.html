@@ -376,10 +376,13 @@ function speakWelcome(){
 }
 function langStatusText(copy){return copy.kicker;}
 function closeWelcome(){
- $("welcomeScreen").style.display="none";
+ const screen=$("welcomeScreen");
+ if(screen)screen.style.display="none";
  document.body.classList.remove("welcome-locked");
- $("voiceGuideDock").style.display="block";
- $("voiceGuideDockText").textContent="Your AI travel guide is ready to help you fill in the form.";
+ const guideText=$("voiceGuideDockText");
+ if(guideText)guideText.textContent="Your AI travel guide is ready to help you fill in the form.";
+ const tools=$("assistantTools");
+ if(tools)tools.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function toggleGuideMute(){
  welcomeMuted=!welcomeMuted;
