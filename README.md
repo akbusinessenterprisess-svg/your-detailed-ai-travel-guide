@@ -7,12 +7,13 @@ A mobile-friendly travel planning prototype focused on door-to-door journeys.
 ## What works in the current release
 
 - Responsive journey form with origin, destination hierarchy, traveller count, travel preference and date.
-- Browser geolocation for the starting point (only after the traveller taps the location button).
+- Browser geolocation for the starting point (only after the traveller taps the location button), with GPS coordinates reverse-geocoded into a readable place.
 - Country-aware destination search using OpenStreetMap Nominatim.
 - Interactive Leaflet map with selectable destination pin and reverse address lookup.
-- Origin and destination geocoding when a journey is submitted.
+- Origin and destination geocoding when a journey is submitted; a selected destination map pin is used as the exact routing coordinate.
 - Estimated road distance and driving duration using the public OSRM routing demo service.
 - Road route geometry displayed on the map.
+- Current destination weather and a daily forecast when the selected travel date falls within the provider's 16-day forecast window.
 - Quick links to Google Maps driving/transit directions, Rome2Rio and Google Flights search.
 
 ## Important limitations
@@ -23,8 +24,9 @@ This is an early functional release, not yet a complete AI travel platform.
 - Public OpenStreetMap geocoding and routing services have usage limits and no uptime guarantee. They are not suitable as an unrestricted production backend.
 - Public transport, trains, buses, flights, ferries, fares, seat availability, schedules, live disruption alerts and ticket booking are not directly integrated. Links open external services.
 - Visa and border guidance is not yet generated or verified by this website. Travellers must confirm requirements with official government and airline sources.
-- The conversational chat panel and voice-input control are present, but Gemini replies are not live until the Cloudflare Worker is deployed, its `GEMINI_API_KEY` secret is set, and the Worker URL is added to `AI_CHAT_API_URL` in `index.html`.
-- The AI assistant helps explain the form and travel-planning concepts. It does not independently verify live fares, schedules, visa rules, weather, bookings or turn-by-turn directions.
+- The conversational chat panel is present, but Gemini replies are not live: `AI_CHAT_API_URL` is currently blank. A dedicated Cloudflare Worker must be deployed, its `GEMINI_API_KEY` secret configured, and its URL added before chat can answer.
+- The AI assistant is not connected yet. The website does not directly verify live fares, public-transport schedules, seat availability, visa rules, bookings or disruption alerts.
+- Weather is provided by Open-Meteo: current conditions are shown, and date-specific forecasts are available only within the returned forecast window.
 - The form does not submit personal journey data to a server.
 
 ## Next development milestones
