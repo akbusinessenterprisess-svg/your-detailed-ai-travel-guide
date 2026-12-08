@@ -45,7 +45,7 @@
 <main><section class="wrap hero"><div class="hero-copy"><div class="eyebrow">Your personal travel companion</div><h1>From your doorstep<br>to the <em>world's doorstep.</em></h1><p class="lead">Tell us where you want to go, and we will help you understand how to reach that exact place. Explore suitable travel options—flight, train, bus, metro, taxi, ferry or walking—compare journey time and appropriate available fares, see transfers and walking distances, discover useful places nearby, and check the destination’s current weather. Our aim is to make every step clear, from your doorstep to your final address.</p><p class="lead"><strong>How to use our website:</strong> First, enter your starting point or tap “Use my location”. Next, select your destination by choosing the country, state or province, district, taluka or county, city or town, and local address. You can also select the exact spot directly on the map. Then choose your travel date, number of travellers and journey preference—balanced, fastest, lowest cost, comfort or accessible. Select your preferred language and tap “Build my journey plan” to begin.</p><div class="trust"><span>Door-to-door thinking</span><span>Multi-mode journeys</span><span>Built for global travel</span></div></div>
 <section class="planner" aria-label="Journey planner"><div class="planner-head"><h2>Plan your journey</h2><span class="tag">Early access</span></div><form id="journeyForm">
 <div class="field"><label for="origin">Starting point</label><div class="inputrow"><input id="origin" placeholder="Current location, address or place" required><button class="locbtn" type="button" id="locate">◎ Use my location</button></div><div class="status" id="locationStatus" aria-live="polite"></div></div>
-<div class="field"><label>Destination location — choose step by step</label><div class="twocol"><div class="field"><label for="destCountry">1. Country</label><input id="destCountry" placeholder="Search country…" autocomplete="off"><div class="address-suggestions" id="countryOptions"></div></div><div class="field"><label for="destState">2. State / Province</label><input id="destState" placeholder="Search state…" autocomplete="off"><div class="address-suggestions" id="stateOptions"></div></div><div class="field"><label for="destDistrict">3. District</label><input id="destDistrict" placeholder="Search district…" autocomplete="off"><div class="address-suggestions" id="districtOptions"></div></div><div class="field"><label for="destTaluka">4. Taluka / County</label><input id="destTaluka" placeholder="Search taluka / county…" autocomplete="off"><div class="address-suggestions" id="talukaOptions"></div></div><div class="field"><label for="destCity">5. City / Town / Village</label><input id="destCity" placeholder="Search city or village…" autocomplete="off"><div class="address-suggestions" id="cityOptions"></div></div></div><label for="destination">6. Local address, building or landmark</label><input id="destination" placeholder="House number, street, hotel, office or landmark" autocomplete="off" required><div class="address-suggestions" id="addressSuggestions" role="listbox"></div><input id="destinationCoords" type="hidden"><div class="map-picker"><button class="mapbtn" type="button" id="openMap">⌖ Choose destination on map</button><span class="map-help">Tap the exact spot, then confirm its address.</span></div><div class="map-panel" id="mapPanel"><div class="map-toolbar"><span>Tap the map to place or move your destination pin.</span><button class="locbtn" type="button" id="closeMap">Close map</button></div><div id="destinationMap" class="map-canvas" role="application" aria-label="Select destination on map"></div><div class="map-status" id="mapStatus" aria-live="polite">Loading map…</div></div></div>
+<div class="field"><label>Destination location — choose step by step</label><div class="twocol"><div class="field"><label for="destCountry">1. Country</label><select id="destCountry" required><option value="">Select country</option></select></div><div class="field"><label for="destState">2. State / Province</label><select id="destState" disabled><option value="">Select state / province</option></select></div><div class="field"><label for="destDistrict">3. District</label><select id="destDistrict" disabled><option value="">Select district</option></select></div><div class="field"><label for="destTaluka">4. Taluka / Sub-district / County</label><select id="destTaluka" disabled><option value="">Select taluka / sub-district</option></select></div><div class="field"><label for="destCity">5. City / Town</label><select id="destCity" disabled><option value="">Select city / town</option></select></div><div class="field"><label for="destArea">6. Area / Locality</label><select id="destArea" disabled><option value="">Select area / locality</option></select></div><div class="field"><label for="destSector">7. Sector / Village (if applicable)</label><select id="destSector" disabled><option value="">Select sector or village</option></select></div></div><label for="destination">8. Local address, building or landmark</label><input id="destination" placeholder="House number, street, hotel, office or landmark" autocomplete="off" required><div class="address-suggestions" id="addressSuggestions" role="listbox"></div><input id="destinationCoords" type="hidden"><div class="map-picker"><button class="mapbtn" type="button" id="openMap">⌖ Choose destination on map</button><span class="map-help">Tap the exact spot, then confirm its address.</span></div><div class="map-panel" id="mapPanel"><div class="map-toolbar"><span>Tap the map to place or move your destination pin.</span><button class="locbtn" type="button" id="closeMap">Close map</button></div><div id="destinationMap" class="map-canvas" role="application" aria-label="Select destination on map"></div><div class="map-status" id="mapStatus" aria-live="polite">Loading map…</div></div></div>
 <div class="twocol"><div class="field"><label for="travellers">Travellers</label><select id="travellers"><option>1 traveller</option><option>2 travellers</option><option>3 travellers</option><option>4 travellers</option><option>5+ travellers</option></select></div><div class="field"><label for="style">Journey preference</label><select id="style"><option value="Balanced">Balanced</option><option value="Fastest">Fastest</option><option value="Lowest cost">Lowest cost</option><option value="Comfort">Comfort</option><option value="Accessible">Accessible</option></select></div></div>
 <div class="field"><label for="assistantLanguage">Preferred AI assistance language</label><select id="assistantLanguage"><option value="Marathi">मराठी</option><option value="Hindi">हिन्दी</option><option value="English">English</option><option value="Bengali">বাংলা</option><option value="Tamil">தமிழ்</option><option value="Telugu">తెలుగు</option><option value="Gujarati">ગુજરાતી</option><option value="Kannada">ಕನ್ನಡ</option><option value="Malayalam">മലയാളം</option><option value="Punjabi">ਪੰਜਾਬੀ</option><option value="Urdu">اردو</option><option value="Odia">ଓଡ଼ିଆ</option><option value="Assamese">অসমীয়া</option><option value="Kashmiri">कॉशुर</option><option value="Konkani">कोंकणी</option><option value="Nepali">नेपाली</option><option value="Sanskrit">संस्कृतम्</option><option value="Sindhi">سنڌي</option><option value="Dogri">डोगरी</option><option value="Manipuri">মৈতৈলোন্</option><option value="Bodo">बड़ो</option><option value="Santali">ᱥᱟᱱᱛᱟᱲᱤ</option><option value="Arabic">العربية</option><option value="Chinese">中文</option><option value="French">Français</option><option value="Spanish">Español</option><option value="German">Deutsch</option><option value="Portuguese">Português</option><option value="Japanese">日本語</option><option value="Korean">한국어</option><option value="Russian">Русский</option><option value="Italian">Italiano</option><option value="Dutch">Nederlands</option><option value="Turkish">Türkçe</option><option value="Indonesian">Bahasa Indonesia</option><option value="Thai">ไทย</option><option value="Vietnamese">Tiếng Việt</option><option value="Swahili">Kiswahili</option><option value="Persian">فارسی</option><option value="Greek">Ελληνικά</option><option value="Polish">Polski</option><option value="Ukrainian">Українська</option></select><p class="micro">Choose the language in which the travel assistant should communicate. Actual AI replies and voice require the AI service connection.</p></div><div class="field"><label for="date">Travel date</label><input id="date" type="date"></div><button class="primary" type="submit">Build my journey plan&nbsp; →</button><p class="micro">Your details stay in this browser demo. No journey is submitted or booked.</p></form>
 <div class="result" id="result" role="status" aria-live="polite"><strong>Your journey plan</strong><p id="resultText"></p><div id="routeStatus" class="status" aria-live="polite"></div><div id="routeDetails"></div><div id="journeyGuidancePanel" style="display:none;margin-top:14px;padding:14px;border:1px solid #8b744d;border-radius:12px;background:#102638"><strong>Live journey voice guide</strong><p id="journeyGuidanceStatus" class="voice-status">Ready to guide you.</p><button type="button" class="mapbtn" id="startJourneyGuidance">▶ Start journey guidance</button><p class="micro">Keep this page open and allow location access. Voice guidance gives progress and arrival updates; use the linked navigation app for turn-by-turn directions.</p></div><div id="travelLinks" class="travel-links"></div><p class="micro">Road route is an estimate from OpenStreetMap routing. Public routing/geocoding services may be rate-limited. Fares, schedules, availability, visa decisions and bookings are not verified here.</p></div></section></section>
@@ -66,54 +66,86 @@
 const $=id=>document.getElementById(id);
 let destinationMap=null,destinationMarker=null,originMarker=null,routeLine=null,mapReady=false,searchTimer=null,lastGeocodeQuery="",selectedCountryCode="in";
 
-const hierarchy=[
- {id:"destCountry",box:"countryOptions",label:"country",parent:()=>""},
- {id:"destState",box:"stateOptions",label:"state",parent:()=> $("destCountry").value},
- {id:"destDistrict",box:"districtOptions",label:"district",parent:()=>[$("destState").value,$("destCountry").value].filter(Boolean).join(", ")},
- {id:"destTaluka",box:"talukaOptions",label:"taluka / county",parent:()=>[$("destDistrict").value,$("destState").value,$("destCountry").value].filter(Boolean).join(", ")},
- {id:"destCity",box:"cityOptions",label:"city / town / village",parent:()=>[$("destTaluka").value,$("destDistrict").value,$("destState").value,$("destCountry").value].filter(Boolean).join(", ")}
+const locationLevels=[
+ {id:"destState",placeholder:"Select state / province",parent:["destCountry"],search:"state"},
+ {id:"destDistrict",placeholder:"Select district",parent:["destState","destCountry"],search:"district"},
+ {id:"destTaluka",placeholder:"Select taluka / sub-district",parent:["destDistrict","destState","destCountry"],search:"sub-district"},
+ {id:"destCity",placeholder:"Select city / town",parent:["destTaluka","destDistrict","destState","destCountry"],search:"city"},
+ {id:"destArea",placeholder:"Select area / locality",parent:["destCity","destTaluka","destDistrict","destState","destCountry"],search:"neighbourhood"},
+ {id:"destSector",placeholder:"Select sector / village",parent:["destArea","destCity","destTaluka","destDistrict","destState","destCountry"],search:"village"}
 ];
-const hierarchyTimers={};
-function closeAllLocationOptions(except=""){
- ["countryOptions","stateOptions","districtOptions","talukaOptions","cityOptions","addressSuggestions"].forEach(id=>{if(id!==except)$(id).classList.remove("show");});
+function resetLocationSelect(id,placeholder,disabled=true){
+ const el=$(id);el.innerHTML="";const op=document.createElement("option");op.value="";op.textContent=placeholder;el.appendChild(op);el.disabled=disabled;
 }
-async function searchHierarchy(field,query){
- const fullQuery=[query,field.parent()].filter(Boolean).join(", ");
- const box=$(field.box);box.innerHTML='<div class="map-status">Searching '+field.label+'…</div>';box.classList.add("show");
- try{
-  const params=new URLSearchParams({format:"jsonv2",addressdetails:"1",limit:"7",q:fullQuery});
-  if(field.label!=="country"&&selectedCountryCode)params.set("countrycodes",selectedCountryCode);
-  const response=await fetch("https://nominatim.openstreetmap.org/search?"+params.toString(),{headers:{Accept:"application/json"}});
-  if(!response.ok)throw new Error("Search unavailable");
-  const results=await response.json();box.innerHTML="";
-  if(!results.length){box.classList.remove("show");return;}
-  results.forEach(item=>{
-   const a=item.address||{};
-   const value=field.label==="country"?(a.country||item.name||item.display_name):
-    field.label==="state"?(a.state||a.province||item.name||item.display_name):
-    field.label==="district"?(a.state_district||a.county||a.region||item.name||item.display_name):
-    field.label==="taluka / county"?(a.municipality||a.city_district||a.suburb||a.township||item.name||item.display_name):
-    (a.city||a.town||a.village||a.hamlet||a.municipality||item.name||item.display_name);
-   const btn=document.createElement("button");btn.type="button";btn.className="address-suggestion";btn.textContent=value+" — "+item.display_name;
-   btn.addEventListener("click",()=>{
-    $(field.id).value=value;if(field.label==="country"&&a.country_code)selectedCountryCode=a.country_code.toLowerCase();closeAllLocationOptions();
-    showDestinationPin(Number(item.lat),Number(item.lon),field.label==="country"?5:field.label==="state"?7:field.label==="district"?9:field.label==="taluka / county"?11:13);
-    $("mapStatus").textContent="Map centred on "+item.display_name+". Continue to the next location level.";
-   });box.appendChild(btn);
-  });box.classList.add("show");
- }catch(e){box.classList.remove("show");}
-}
-hierarchy.forEach((field,index)=>{
- $(field.id).addEventListener("input",()=>{
-  const query=$(field.id).value.trim();
-  hierarchy.slice(index+1).forEach(next=>$(next.id).value="");
-  $("destinationCoords").value="";
-  if(hierarchyTimers[field.id])clearTimeout(hierarchyTimers[field.id]);
-  if(query.length<2){$(field.box).innerHTML="";$(field.box).classList.remove("show");return;}
-  hierarchyTimers[field.id]=setTimeout(()=>searchHierarchy(field,query),700);
+function addLocationOptions(el,items){
+ const seen=new Set();
+ items.forEach(item=>{
+  const name=String(item.name||"").trim();if(!name||seen.has(name.toLowerCase()))return;seen.add(name.toLowerCase());
+  const op=document.createElement("option");op.value=name;op.textContent=name;op.dataset.lat=item.lat||"";op.dataset.lon=item.lon||"";el.appendChild(op);
  });
- $(field.id).addEventListener("focus",()=>closeAllLocationOptions(field.box));
+ el.disabled=el.options.length<=1;
+}
+async function loadCountryOptions(){
+ const el=$("destCountry");
+ try{
+  const response=await fetch("https://restcountries.com/v3.1/all?fields=name,cca2");
+  if(!response.ok)throw new Error("Country list unavailable");
+  const countries=(await response.json()).map(x=>({name:x.name&&x.name.common,code:x.cca2})).filter(x=>x.name&&x.code).sort((a,b)=>a.name.localeCompare(b.name));
+  countries.forEach(x=>{const op=document.createElement("option");op.value=x.name;op.textContent=x.name;op.dataset.code=x.code.toLowerCase();el.appendChild(op);});
+  const india=[...el.options].find(o=>o.dataset.code==="in");if(india){el.value=india.value;selectedCountryCode="in";loadLocationLevel(locationLevels[0]);}
+ }catch(e){const op=document.createElement("option");op.value="India";op.textContent="India";el.appendChild(op);el.value="India";selectedCountryCode="in";loadLocationLevel(locationLevels[0]);}
+}
+async function loadLocationLevel(level){
+ const el=$(level.id);resetLocationSelect(level.id,level.placeholder,true);
+ const parentValues=level.parent.map(id=>$(id).value).filter(Boolean);
+ if(!parentValues.length)return;
+ const parentText=parentValues.join(", ");
+ el.disabled=true;el.options[0].textContent="Loading locations…";
+ try{
+  const queries=[level.search+" in "+parentText,parentText+" "+level.search];
+  let results=[];
+  for(const q of queries){
+   const params=new URLSearchParams({format:"jsonv2",addressdetails:"1",limit:"50",q});
+   if(selectedCountryCode)params.set("countrycodes",selectedCountryCode);
+   const response=await fetch("https://nominatim.openstreetmap.org/search?"+params.toString(),{headers:{Accept:"application/json"}});
+   if(!response.ok)continue;
+   results=await response.json();if(results.length)break;
+  }
+  const items=results.map(item=>{
+   const a=item.address||{};
+   let name=item.name||item.display_name.split(",")[0];
+   if(level.search==="state")name=a.state||a.province||name;
+   if(level.search==="district")name=a.state_district||a.county||a.district||name;
+   if(level.search==="sub-district")name=a.municipality||a.city_district||a.suburb||a.county||name;
+   if(level.search==="city")name=a.city||a.town||a.village||a.municipality||name;
+   if(level.search==="neighbourhood")name=a.suburb||a.neighbourhood||a.quarter||a.city_district||name;
+   if(level.search==="village")name=a.village||a.hamlet||a.suburb||a.neighbourhood||a.quarter||name;
+   return {name,lat:item.lat,lon:item.lon};
+  });
+  el.options[0].textContent=level.placeholder;
+  addLocationOptions(el,items);
+  if(el.options.length===1)el.options[0].textContent="No matches found — use map pin";
+ }catch(e){el.options[0].textContent="Could not load — use map pin";el.disabled=false;}
+}
+$("destCountry").addEventListener("change",()=>{
+ const selected=$("destCountry").selectedOptions[0];selectedCountryCode=selected&&selected.dataset.code||"";
+ locationLevels.forEach(x=>resetLocationSelect(x.id,x.placeholder,true));
+ $("destinationCoords").value="";
+ if($("destCountry").value)loadLocationLevel(locationLevels[0]);
 });
+locationLevels.forEach((level,index)=>{
+ $(level.id).addEventListener("change",()=>{
+  locationLevels.slice(index+1).forEach(next=>resetLocationSelect(next.id,next.placeholder,true));
+  $("destinationCoords").value="";
+  const option=$(level.id).selectedOptions[0];
+  if(option&&option.dataset.lat&&option.dataset.lon){
+   showDestinationPin(Number(option.dataset.lat),Number(option.dataset.lon),index<2?9:14);
+   $("mapStatus").textContent="Map centred on "+option.textContent+".";
+  }
+  if($(level.id).value&&locationLevels[index+1])loadLocationLevel(locationLevels[index+1]);
+ });
+});
+loadCountryOptions();
 
 function initDestinationMap(){
  if(mapReady)return;
@@ -156,7 +188,7 @@ async function searchDestinationAddress(query){
  initDestinationMap();
  $("mapStatus").textContent="Finding this address in "+($("destCountry").value||"India")+"…";
  try{
-  const context=[$("destCity").value,$("destTaluka").value,$("destDistrict").value,$("destState").value,$("destCountry").value].filter(Boolean).join(", ");
+  const context=[$("destSector").value,$("destArea").value,$("destCity").value,$("destTaluka").value,$("destDistrict").value,$("destState").value,$("destCountry").value].filter(Boolean).join(", ");
   const fullQuery=[query,context].filter(Boolean).join(", ");
   const params=new URLSearchParams({format:"jsonv2",addressdetails:"1",limit:"5",q:fullQuery});
   if(selectedCountryCode)params.set("countrycodes",selectedCountryCode);
@@ -394,7 +426,7 @@ async function sendAiChat(){
   const note="The conversational assistant interface is ready, but its secure Gemini connection still needs to be deployed. The API key must be stored as a Cloudflare Worker secret—not in this website. Your question has not been sent.";
   addAiMessage("assistant",note);$("aiChatStatus").textContent="Gemini connection setup required.";aiChatHistory.pop();$("aiChatSend").disabled=false;return;
  }
- const context={activeField:document.activeElement&&document.activeElement.id||"",origin:$("origin").value,destination:$("destination").value,country:$("destCountry").value,state:$("destState").value,district:$("destDistrict").value,taluka:$("destTaluka").value,city:$("destCity").value,travellers:$("travellers").value,preference:$("style").value,date:$("date").value};
+ const context={activeField:document.activeElement&&document.activeElement.id||"",origin:$("origin").value,destination:$("destination").value,country:$("destCountry").value,state:$("destState").value,district:$("destDistrict").value,taluka:$("destTaluka").value,city:$("destCity").value,area:$("destArea").value,sectorOrVillage:$("destSector").value,travellers:$("travellers").value,preference:$("style").value,date:$("date").value};
  try{
   const response=await fetch(AI_CHAT_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({language:languageSelect.value,messages:aiChatHistory,context})});
   const data=await response.json();if(!response.ok||!data.reply)throw new Error(data.error||"Assistant unavailable");
@@ -411,7 +443,7 @@ const fieldGuidance={
  destState:"Choose the state or province where your destination is located.",
  destDistrict:"Enter and select the district or county.",
  destTaluka:"Enter the taluka, sub-district or local county if applicable.",
- destCity:"Choose the city, town or village.",
+ destCity:"Choose the city or town.",\n destArea:"Choose the area or locality.",\n destSector:"Choose a sector or village if applicable.",
  destination:"Enter the final street address, building, hotel or landmark. Select the matching suggestion, or use the map to pin the exact place.",
  travellers:"Choose how many people are travelling together.",
  style:"Choose what matters most: balanced, fastest, lowest cost, comfort or accessibility.",
@@ -556,7 +588,7 @@ async function buildJourney(originText,destinationText,destinationArea){
 $("journeyForm").addEventListener("submit",e=>{
  e.preventDefault();const origin=$("origin").value.trim(),destination=$("destination").value.trim();
  if(!origin||!destination)return;
- const destinationArea=[$("destCity").value,$("destTaluka").value,$("destDistrict").value,$("destState").value,$("destCountry").value].filter(Boolean).join(", ");
+ const destinationArea=[$("destSector").value,$("destArea").value,$("destCity").value,$("destTaluka").value,$("destDistrict").value,$("destState").value,$("destCountry").value].filter(Boolean).join(", ");
  $("resultText").textContent="From "+origin+" to "+[destination,destinationArea].filter(Boolean).join(", ")+". Building your journey options now.";
  $("result").classList.add("show");$("result").scrollIntoView({behavior:"smooth",block:"nearest"});
  buildJourney(origin,destination,destinationArea);
