@@ -450,14 +450,14 @@ async function detectDefaultLanguage(){
 detectDefaultLanguage();
 
 $("year").textContent=new Date().getFullYear();
-$("locate").addEventListener("click",()=>{const status=$("locationStatus");if(!navigator.geolocation){status.textContent="Location is not supported by this browser. Enter your starting point manually.";return;}status.textContent="Waiting for your location permission…";navigator.geolocation.getCurrentPosition(pos=>{const {latitude,longitude}=pos.coords;$("origin").value=latitude.toFixed(5)+", "+longitude.toFixed(5);status.textContent="Location coordinates added. A map/place lookup will be connected in a later release.";},err=>{status.textContent=err.code===1?"Location permission was not granted. You can enter an address instead.":"Could not get your location. Please enter it manually.";},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});});
+$("locate").addEventListener("click",()=>{const status=$("locationStatus");if(!navigator.geolocation){status.textContent="Location is not supported by this browser. Enter your starting point manually.";return;}status.textContent="Waiting for your location permission…";navigator.geolocation.getCurrentPosition(pos=>{const {latitude,longitude}=pos.coords;$("origin").value=latitude.toFixed(5)+", "+longitude.toFixed(5);status.textContent="Your GPS location is ready. It will be converted to a place name when you build the journey.";},err=>{status.textContent=err.code===1?"Location permission was not granted. You can enter an address instead.":"Could not get your location. Please enter it manually.";},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});});
 async function geocodePlace(query,countryCode){
- const coordinateMatch=String(query).trim().match(/^(-?\\d+(?:\\.\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?)$/);
- if(coordinateMatch){
-  const lat=Number(coordinateMatch[1]),lon=Number(coordinateMatch[2]);
-  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw new Error("The current-location coordinates are invalid");
+ const coordinateParts=String(query).trim().split(",");
+ if(coordinateParts.length===2&&coordinateParts.every(part=>part.trim()!==""&&Number.isFinite(Number(part)))){
+  const lat=Number(coordinateParts[0]),lon=Number(coordinateParts[1]);
+  if(Math.abs(lat)>90||Math.abs(lon)>180)throw new Error("The location coordinates are invalid");
   const reverse=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+encodeURIComponent(lat)+"&lon="+encodeURIComponent(lon),{headers:{Accept:"application/json"}});
-  if(!reverse.ok)throw new Error("Could not identify your current location. Enter the address manually.");
+  if(!reverse.ok)throw new Error("Could not identify these coordinates. Enter the address manually.");
   const place=await reverse.json();
   return {lat,lon,label:place.display_name||("GPS location "+lat.toFixed(5)+", "+lon.toFixed(5))};
  }
@@ -485,7 +485,20 @@ async function buildJourney(originText,destinationText,destinationArea){
  const status=$("routeStatus"),details=$("routeDetails");status.textContent="Finding both locations and calculating a road route…";details.innerHTML="";
  try{
   const origin=await geocodePlace(originText,null);
-  const destination=await geocodePlace([destinationText,destinationArea].filter(Boolean).join(", "),selectedCountryCode||"in");
+  const pinnedCoordinates=$("destinationCoords").value.trim();
+  let destination;
+  if(pinnedCoordinates){
+   const parts=pinnedCoordinates.split(",").map(Number);
+   if(parts.length!==2||!parts.every(Number.isFinite)||Math.abs(parts[0])>90||Math.abs(parts[1])>180)throw new Error("The selected destination pin is invalid. Please select it again.");
+   const [lat,lon]=parts;
+   try{
+    const reverse=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+encodeURIComponent(lat)+"&lon="+encodeURIComponent(lon),{headers:{Accept:"application/json"}});
+    const place=reverse.ok?await reverse.json():null;
+    destination={lat,lon,label:place&&place.display_name||("Selected map pin "+lat.toFixed(5)+", "+lon.toFixed(5))};
+   }catch(e){destination={lat,lon,label:"Selected map pin "+lat.toFixed(5)+", "+lon.toFixed(5)};}
+  }else{
+   destination=await geocodePlace([destinationText,destinationArea].filter(Boolean).join(", "),selectedCountryCode||"in");
+  }
   mapJourney(origin,destination);
   const routeUrl="https://router.project-osrm.org/route/v1/driving/"+origin.lon+","+origin.lat+";"+destination.lon+","+destination.lat+"?overview=full&geometries=geojson&steps=false";
   const rr=await fetch(routeUrl);if(!rr.ok)throw new Error("Road route service is unavailable");
@@ -495,15 +508,26 @@ async function buildJourney(originText,destinationText,destinationArea){
   status.textContent="Road route calculated. Locations matched by OpenStreetMap; confirm the pins before travelling.";
   details.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0"><div style="padding:12px;background:#0a1b29;border:1px solid #294052;border-radius:10px"><small style="color:#a8b6c1">Estimated road distance</small><div style="font-size:23px;color:#f5d99e;font-weight:750">'+km+' km</div></div><div style="padding:12px;background:#0a1b29;border:1px solid #294052;border-radius:10px"><small style="color:#a8b6c1">Estimated driving time</small><div style="font-size:23px;color:#f5d99e;font-weight:750">'+duration+'</div></div></div><p style="font-size:12px;color:#c4d0d8">Start matched: '+origin.label+'</p><p style="font-size:12px;color:#c4d0d8">Destination matched: '+destination.label+'</p><p style="font-size:12px;color:#c4d0d8">Preference: '+$("style").value+' · '+$("travellers").value+' · Assistance language: '+$("assistantLanguage").value+' · Date: '+($("date").value||"Not selected")+'</p>';
   try{
-   const wr=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+destination.lat+"&longitude="+destination.lon+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&timezone=auto");
+   const weatherBase="https://api.open-meteo.com/v1/forecast?latitude="+destination.lat+"&longitude="+destination.lon+"&timezone=auto";
+   const wr=await fetch(weatherBase+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&forecast_days=16");
    if(!wr.ok)throw new Error("Weather unavailable");
-   const wd=await wr.json(),c=wd.current||{},names={0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Rime fog",51:"Light drizzle",53:"Drizzle",55:"Dense drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",71:"Light snow",73:"Snow",75:"Heavy snow",80:"Rain showers",81:"Rain showers",82:"Heavy rain showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Severe thunderstorm"};
+   const wd=await wr.json(),c=wd.current||{},daily=wd.daily||{},names={0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Rime fog",51:"Light drizzle",53:"Drizzle",55:"Dense drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",71:"Light snow",73:"Snow",75:"Heavy snow",80:"Rain showers",81:"Rain showers",82:"Heavy rain showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Severe thunderstorm"};
    const card=document.createElement("div");card.style.cssText="margin-top:12px;padding:13px;background:#0a1b29;border:1px solid #405568;border-radius:10px";
-   const h=document.createElement("strong");h.style.color="#f5d99e";h.textContent="Live destination weather";
-   const p=document.createElement("p");p.style.cssText="font-size:13px;color:#d2e0dc;margin:7px 0 0";p.textContent=(names[c.weather_code]||"Current conditions")+" · "+c.temperature_2m+"°C · Feels like "+c.apparent_temperature+"°C · Humidity "+c.relative_humidity_2m+"% · Wind "+c.wind_speed_10m+" km/h";
-   const n=document.createElement("small");n.style.cssText="display:block;color:#91a2ae;margin-top:6px";n.textContent="Current conditions; weather on your travel date may differ.";
-   card.append(h,p,n);details.appendChild(card);
-  }catch(e){const n=document.createElement("p");n.style.cssText="font-size:12px;color:#a8b6c1";n.textContent="Live weather is temporarily unavailable.";details.appendChild(n);}
+   const h=document.createElement("strong");h.style.color="#f5d99e";h.textContent="Destination weather";
+   const p=document.createElement("p");p.style.cssText="font-size:13px;color:#d2e0dc;margin:7px 0 0";p.textContent=(names[c.weather_code]||"Current conditions")+" · Now "+c.temperature_2m+"°C · Feels like "+c.apparent_temperature+"°C · Humidity "+c.relative_humidity_2m+"% · Wind "+c.wind_speed_10m+" km/h";
+   card.append(h,p);
+   const selectedDate=$("date").value;
+   const forecastIndex=selectedDate&&Array.isArray(daily.time)?daily.time.indexOf(selectedDate):-1;
+   if(forecastIndex>=0){
+    const fp=document.createElement("p");fp.style.cssText="font-size:13px;color:#d2e0dc;margin:7px 0 0";
+    fp.textContent="Forecast for "+selectedDate+": "+(names[daily.weather_code[forecastIndex]]||"Conditions unavailable")+" · "+daily.temperature_2m_min[forecastIndex]+"–"+daily.temperature_2m_max[forecastIndex]+"°C · Rain chance "+(daily.precipitation_probability_max[forecastIndex]??"—")+"% · Max wind "+(daily.wind_speed_10m_max[forecastIndex]??"—")+" km/h";
+    card.appendChild(fp);
+   }else{
+    const n=document.createElement("small");n.style.cssText="display:block;color:#91a2ae;margin-top:6px";n.textContent=selectedDate?"A daily forecast is not available this far ahead. Current conditions are shown instead.":"Choose a travel date to see a forecast when it falls within the available 16-day forecast window.";
+    card.appendChild(n);
+   }
+   details.appendChild(card);
+  }catch(e){const n=document.createElement("p");n.style.cssText="font-size:12px;color:#a8b6c1";n.textContent="Live destination weather is temporarily unavailable.";details.appendChild(n);}
   $("travelLinks").innerHTML='<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(originText)+'&destination='+encodeURIComponent([destinationText,destinationArea].filter(Boolean).join(", "))+'&travelmode=driving">Open driving directions ↗</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(originText)+'&destination='+encodeURIComponent([destinationText,destinationArea].filter(Boolean).join(", "))+'&travelmode=transit">Check public transport ↗</a><a target="_blank" rel="noopener" href="https://www.rome2rio.com/s/'+encodeURIComponent(originText)+'/'+encodeURIComponent([destinationText,destinationArea].filter(Boolean).join(", "))+'">Compare transport modes ↗</a><a target="_blank" rel="noopener" href="https://www.google.com/travel/flights?q='+encodeURIComponent('Flights from '+originText+' to '+destinationText)+'">Search flights ↗</a>';
  }catch(err){status.textContent=err.message+". You can still use the map pin and external route links.";details.innerHTML='<p style="font-size:13px;color:#c4d0d8">Please check the spelling and add the full locality, district and country. No fare or timetable has been invented.</p>';$("travelLinks").innerHTML='<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(originText)+'&destination='+encodeURIComponent([destinationText,destinationArea].filter(Boolean).join(", "))+'">Open route in Google Maps ↗</a><a target="_blank" rel="noopener" href="https://www.rome2rio.com/">Explore transport options ↗</a>';}
 }
