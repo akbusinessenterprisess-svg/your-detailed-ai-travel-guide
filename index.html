@@ -293,15 +293,28 @@ const welcomeCopy={
 const languageCodes={Hindi:"hi-IN",Marathi:"mr-IN",English:"en-IN",Bengali:"bn-IN",Tamil:"ta-IN",Telugu:"te-IN",Gujarati:"gu-IN",Kannada:"kn-IN",Malayalam:"ml-IN",Punjabi:"pa-IN",Urdu:"ur-IN",Odia:"or-IN",Assamese:"as-IN",Kashmiri:"ks-IN",Konkani:"kok-IN",Nepali:"ne-NP",Sanskrit:"sa-IN",Sindhi:"sd-IN",Dogri:"doi-IN",Manipuri:"mni-IN",Bodo:"brx-IN",Santali:"sat-IN",Arabic:"ar",Chinese:"zh-CN",French:"fr-FR",Spanish:"es-ES",German:"de-DE",Portuguese:"pt-PT",Japanese:"ja-JP",Korean:"ko-KR",Russian:"ru-RU",Italian:"it-IT",Dutch:"nl-NL",Turkish:"tr-TR",Indonesian:"id-ID",Thai:"th-TH",Vietnamese:"vi-VN",Swahili:"sw",Persian:"fa",Greek:"el",Polish:"pl",Ukrainian:"uk"};
 let welcomeMuted=false;
 let journeyGuidanceActive=false,journeyWatchId=null,journeyDestination=null,lastGuidanceAnnouncement=0,lastGuidanceDistance=null,journeyArrived=false;
+const marathiSpeech={
+ "You have reached your destination. Your journey is complete. Thank you for travelling with Your Detailed AI Travel Guide.":"तुम्ही तुमच्या इच्छित ठिकाणी पोहोचला आहात. तुमचा प्रवास पूर्ण झाला आहे. Your Detailed AI Travel Guide वापरल्याबद्दल धन्यवाद.",
+ "Your journey voice guide is now active. I will continue giving progress updates until you reach your destination. You can mute or unmute my voice at any time.":"तुमचा प्रवास मार्गदर्शक सुरू झाला आहे. तुम्ही तुमच्या ठिकाणी पोहोचेपर्यंत मी प्रवासाची माहिती देत राहीन. तुम्ही कधीही आवाज बंद किंवा सुरू करू शकता.",
+ "Let's continue. Enter your starting point first, or use your current location.":"चला, पुढे सुरू करूया. आधी तुमचे सुरुवातीचे ठिकाण लिहा किंवा तुमचे सध्याचे स्थान वापरा."
+};
+function localizeSpeech(message){
+ if(languageSelect.value!=="Marathi")return message;
+ if(marathiSpeech[message])return marathiSpeech[message];
+ const progress=message.match(/^Your journey guide is with you\. You are approximately (.+) in a straight line from your destination\. Please follow the navigation route for road turns and local directions\.$/);
+ if(progress)return "तुमच्या प्रवासात मी तुमच्यासोबत आहे. तुमच्या गंतव्यस्थानापर्यंत सरळ रेषेत अंदाजे "+progress[1]+" अंतर बाकी आहे. रस्त्यावरील वळणांसाठी नेव्हिगेशन मार्गाचे अनुसरण करा.";
+ return message;
+}
 function speakGuideMessage(message){
  if(welcomeMuted||!("speechSynthesis" in window))return;
  window.speechSynthesis.cancel();
  const code=languageCodes[languageSelect.value]||"en-IN";
- const utterance=new SpeechSynthesisUtterance(message);
+ const utterance=new SpeechSynthesisUtterance(localizeSpeech(message));
  utterance.lang=code;utterance.rate=0.92;
  const voices=window.speechSynthesis.getVoices();
  const voice=voices.find(v=>v.lang.toLowerCase()===code.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(code.split("-")[0].toLowerCase()));
  if(voice)utterance.voice=voice;
+ else if(languageSelect.value==="Marathi"){$("journeyGuidanceStatus").textContent="या ब्राउझरमध्ये मराठी आवाज उपलब्ध नाही. कृपया मराठी भाषा समर्थित असलेला आवाज/ब्राउझर निवडा.";return;}
  window.speechSynthesis.speak(utterance);
 }
 function distanceBetween(lat1,lon1,lat2,lon2){
@@ -393,10 +406,11 @@ function guideSpeak(message){
  if(welcomeMuted||!("speechSynthesis" in window))return;
  window.speechSynthesis.cancel();
  const code=languageCodes[languageSelect.value]||"en-IN";
- const u=new SpeechSynthesisUtterance(message);u.lang=code;u.rate=.92;
+ const u=new SpeechSynthesisUtterance(localizeSpeech(message));u.lang=code;u.rate=.92;
  const voices=window.speechSynthesis.getVoices();
  const v=voices.find(x=>x.lang.toLowerCase()===code.toLowerCase())||voices.find(x=>x.lang.toLowerCase().startsWith(code.split("-")[0].toLowerCase()));
- if(v)u.voice=v;window.speechSynthesis.speak(u);
+ if(v)u.voice=v;else if(languageSelect.value==="Marathi"){$("voiceGuideDockText").textContent="या ब्राउझरमध्ये मराठी आवाज उपलब्ध नाही. मराठी मजकूर स्क्रीनवर उपलब्ध आहे.";return;}
+ window.speechSynthesis.speak(u);
 }
 $("voiceMuteToggle").addEventListener("click",toggleGuideMute);
 $("voiceMuteWelcome").addEventListener("click",toggleGuideMute);
@@ -433,7 +447,15 @@ async function sendAiChat(){
   else if(/map|address|location|pin|पत्ता|जगह/.test(q))reply="Enter the complete street address and choose the matching address suggestion. You can also open the map and place the pin on the exact building or entrance. Review the address before travelling.";
   else if(/train|rail|bus|metro|flight|ferry|transport/.test(q))reply="Select Build my journey plan first. The results provide links for public transport, driving, walking, cycling, flights, trains and buses. Actual schedules, fares and availability are provided by external operators.";
   if(c.origin||c.destination)reply+=" Current trip: "+(c.origin||"starting point not entered")+" → "+(c.destination||"destination not entered")+". Date: "+(c.date||"not selected")+". Travellers: "+c.travellers+". Preference: "+c.preference+".";
-  addAiMessage("assistant",reply);$("aiChatStatus").textContent="Built-in travel help (no external AI API connected).";aiChatHistory.pop();$("aiChatSend").disabled=false;return;
+  if(languageSelect.value==="Marathi"){
+   if(/fare|price|cost|ticket|किराया|भाडे/.test(q))reply="या मोफत आवृत्तीत तिकिटांचे दर तपासले जात नाहीत. सध्याचे भाडे पाहण्यासाठी प्रवासाच्या निकालांमधील रेल्वे, बस, विमान किंवा सार्वजनिक वाहतुकीच्या लिंक वापरा.";
+   else if(/weather|rain|temperature|मौसम|हवामान/.test(q))reply="प्रवासाचा आराखडा तयार केल्यानंतर हवामान विभागात निवडलेल्या तारखेसाठी उपलब्ध असल्यास सध्याचे हवामान आणि अंदाज दिसेल.";
+   else if(/map|address|location|pin|पत्ता|जगह/.test(q))reply="पूर्ण पत्ता लिहा आणि योग्य पत्त्याची सूचना निवडा. नकाशावर पिन ठेवून इमारत किंवा प्रवेशद्वाराचे अचूक स्थानही निवडू शकता. प्रवासापूर्वी पत्ता तपासा.";
+   else if(/train|rail|bus|metro|flight|ferry|transport/.test(q))reply="प्रथम 'माझा प्रवास आराखडा तयार करा' निवडा. त्यानंतर सार्वजनिक वाहतूक, वाहन, चालणे, सायकल, विमान, रेल्वे आणि बससाठी लिंक दिसतील. प्रत्यक्ष वेळापत्रक, भाडे आणि उपलब्धता संबंधित सेवा पुरवठादाराकडून तपासा.";
+   else reply="मी तुमच्या प्रवासाचे नियोजन करण्यासाठी मदत करू शकतो. सुरुवातीचे ठिकाण आणि अचूक अंतिम पत्ता भरा, प्रवासाची तारीख व प्रवाशांची संख्या निवडा आणि प्रवास आराखडा तयार करा. निकालांमध्ये रस्ता मार्ग, उपलब्ध हवामान, जवळची ठिकाणे आणि वाहतूक शोधण्यासाठी लिंक मिळतील. प्रत्यक्ष वेळापत्रक व भाडे अधिकृत सेवा पुरवठादाराकडून तपासा.";
+   if(c.origin||c.destination)reply+=" सध्याचा प्रवास: "+(c.origin||"सुरुवातीचे ठिकाण दिलेले नाही")+" ते "+(c.destination||"गंतव्यस्थान दिलेले नाही")+". तारीख: "+(c.date||"निवडलेली नाही")+". प्रवासी: "+c.travellers+". पसंती: "+c.preference+".";
+  }
+  addAiMessage("assistant",reply);$("aiChatStatus").textContent=languageSelect.value==="Marathi"?"अंतर्गत प्रवास सहाय्य (बाह्य AI API जोडलेले नाही).":"Built-in travel help (no external AI API connected).";aiChatHistory.pop();$("aiChatSend").disabled=false;return;
  }
  const context={activeField:document.activeElement&&document.activeElement.id||"",origin:$("origin").value,destination:$("destination").value,country:$("destCountry").value,state:$("destState").value,district:$("destDistrict").value,taluka:$("destTaluka").value,city:$("destCity").value,area:$("destArea").value,sectorOrVillage:$("destSector").value,travellers:$("travellers").value,preference:$("style").value,date:$("date").value};
  try{
