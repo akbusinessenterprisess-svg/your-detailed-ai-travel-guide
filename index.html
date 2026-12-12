@@ -115,6 +115,30 @@ async function requestNominatim(url){
  if(!response.ok)throw new Error("Location service returned "+response.status);
  return response.json();
 }
+const locationLoadTokens=new Map();
+async function requestPhoton(query){
+ const url="https://photon.komoot.io/api/?q="+encodeURIComponent(query)+"&limit=60&lang=en";
+ const response=await fetch(url,{headers:{Accept:"application/json"}});
+ if(!response.ok)throw new Error("Secondary location service unavailable");
+ const data=await response.json();
+ const country=$("destCountry").value.trim().toLowerCase();
+ return (data.features||[]).map(feature=>{
+  const p=feature.properties||{},countryName=String(p.country||"").trim().toLowerCase();
+  if(country&&countryName&&countryName!==country)return null;
+  const name=p.name||p.city||p.district||p.county||p.state;
+  return name?{name,lat:feature.geometry?.coordinates?.[1],lon:feature.geometry?.coordinates?.[0],address:p}:null;
+ }).filter(Boolean);
+}
+function locationItemName(item,level){
+ const a=item.address||{};let name=item.name||"";
+ if(level.search==="state")name=a.state||a.province||name;
+ if(level.search==="district")name=a.state_district||a.county||a.district||name;
+ if(level.search==="sub-district")name=a.municipality||a.city_district||a.suburb||a.county||name;
+ if(level.search==="city")name=a.city||a.town||a.village||a.municipality||name;
+ if(level.search==="neighbourhood")name=a.suburb||a.neighbourhood||a.quarter||a.city_district||name;
+ if(level.search==="village")name=a.village||a.hamlet||a.suburb||a.neighbourhood||a.quarter||name;
+ return name;
+}
 function addSkipLocationOption(el){
  const op=document.createElement("option");
  op.value="__skip__";op.textContent="Not listed — skip this step";
@@ -122,44 +146,34 @@ function addSkipLocationOption(el){
 }
 async function loadLocationLevel(level){
  const el=$(level.id);resetLocationSelect(level.id,level.placeholder,true);
+ const token=(locationLoadTokens.get(level.id)||0)+1;locationLoadTokens.set(level.id,token);
  const parentValues=level.parent.map(id=>$(id).value).filter(v=>v&&v!=="__skip__");
  if(!parentValues.length)return;
  const parentText=parentValues.join(", ");
  el.disabled=true;el.options[0].textContent="Loading locations…";
+ let items=[];
  try{
   const queries=[level.search+" in "+parentText,parentText+" "+level.search];
   let results=[];
   for(const q of queries){
-   const params=new URLSearchParams({format:"jsonv2",addressdetails:"1",limit:"50",dedupe:"1",q});
+   const params=new URLSearchParams({format:"jsonv2",addressdetails:"1",limit:"60",dedupe:"1",q});
    if(selectedCountryCode)params.set("countrycodes",selectedCountryCode);
    const url="https://nominatim.openstreetmap.org/search?"+params.toString();
-   const cacheKey=url;
-   if(locationLookupCache.has(cacheKey)){results=locationLookupCache.get(cacheKey);if(results.length)break;continue;}
-   results=await requestNominatim(url);
-   locationLookupCache.set(cacheKey,results);
-   if(results.length)break;
+   if(locationLookupCache.has(url)){results=locationLookupCache.get(url);if(results.length)break;continue;}
+   try{results=await requestNominatim(url);}catch(error){results=[];}
+   locationLookupCache.set(url,results);if(results.length)break;
   }
-  const items=results.map(item=>{
-   const a=item.address||{};
-   let name=item.name||String(item.display_name||"").split(",")[0];
-   if(level.search==="state")name=a.state||a.province||name;
-   if(level.search==="district")name=a.state_district||a.county||a.district||name;
-   if(level.search==="sub-district")name=a.municipality||a.city_district||a.suburb||a.county||name;
-   if(level.search==="city")name=a.city||a.town||a.village||a.municipality||name;
-   if(level.search==="neighbourhood")name=a.suburb||a.neighbourhood||a.quarter||a.city_district||name;
-   if(level.search==="village")name=a.village||a.hamlet||a.suburb||a.neighbourhood||a.quarter||name;
-   return {name,lat:item.lat,lon:item.lon};
-  });
-  el.options[0].textContent=level.placeholder;
-  addLocationOptions(el,items);
-  if(el.options.length===1){
-   el.options[0].textContent="No matches — skip this step or use full address";
-   addSkipLocationOption(el);
-  }else addSkipLocationOption(el);
- }catch(e){
-  el.options[0].textContent="Location list unavailable — skip or enter full address";
-  addSkipLocationOption(el);
- }
+  items=results.map(item=>({name:locationItemName({name:item.name||String(item.display_name||"").split(",")[0],address:item.address||{}},level),lat:item.lat,lon:item.lon})).filter(item=>item.name);
+  if(!items.length){
+   const fallback=await requestPhoton(level.search+" "+parentText);
+   items=fallback.map(item=>({name:locationItemName(item,level),lat:item.lat,lon:item.lon})).filter(item=>item.name);
+  }
+ }catch(error){}
+ if(locationLoadTokens.get(level.id)!==token)return;
+ el.options[0].textContent=level.placeholder;
+ addLocationOptions(el,items);
+ if(el.options.length===1)el.options[0].textContent="No matches — skip this step or use full address";
+ addSkipLocationOption(el);
 }
 $("destCountry").addEventListener("change",()=>{
  const selected=$("destCountry").selectedOptions[0];selectedCountryCode=selected&&selected.dataset.code||"";
