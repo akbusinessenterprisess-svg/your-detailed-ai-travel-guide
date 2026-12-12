@@ -152,6 +152,22 @@ async function loadLocationLevel(level){
  const parentText=parentValues.join(", ");
  el.disabled=true;el.options[0].textContent="Loading locations…";
  let items=[];
+ // India has a dependable built-in administrative list. Do not rely on
+ // free-text geocoder results to discover its states and union territories.
+ if(level.id==="destState"&&selectedCountryCode==="in"){
+  const indiaStates=[
+   "Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa",
+   "Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala",
+   "Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland",
+   "Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura",
+   "Uttar Pradesh","Uttarakhand","West Bengal",
+   "Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu",
+   "Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"
+  ];
+  addLocationOptions(el,indiaStates.map(name=>({name})));
+  addSkipLocationOption(el);
+  return;
+ }
  try{
   const queries=[level.search+" in "+parentText,parentText+" "+level.search];
   let results=[];
