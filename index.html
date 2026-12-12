@@ -107,6 +107,41 @@ async function loadCountryOptions(){
 }
 let nominatimLastRequest=0;
 const locationLookupCache=new Map();
+const adminDatasetCache=new Map();
+async function loadOpenAdminLevel(level,el){
+ const levelIndex=locationLevels.findIndex(x=>x.id===level.id);
+ if(levelIndex<0)return false;
+ const code=selectedCountryCode;
+ if(!code)return false;
+ let dataset=adminDatasetCache.get(code);
+ if(!dataset){
+  const response=await fetch("https://api.openadmindata.org/api/v1/countries/"+encodeURIComponent(code)+".json",{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Administrative dataset unavailable");
+  dataset=await response.json();
+  adminDatasetCache.set(code,dataset);
+ }
+ const keys=Object.keys(dataset.data||{});
+ const key=keys[levelIndex];
+ if(!key||!Array.isArray(dataset.data[key]))return false;
+ let parentId=null;
+ if(levelIndex>0){
+  const parentSelect=$(locationLevels[levelIndex-1].id);
+  const parentOption=parentSelect.selectedOptions[0];
+  parentId=parentOption&&parentOption.dataset.adminId;
+  if(!parentId)return false;
+ }
+ const rows=dataset.data[key].filter(item=>levelIndex===0||String(item.parent_id||"")===String(parentId));
+ const items=rows.map(item=>({name:item.name_en||item.name_local||item.name,id:item.id,lat:item.lat,lon:item.lon}));
+ if(!items.length)return false;
+ addLocationOptions(el,items);
+ [...el.options].forEach(option=>{
+  const match=rows.find(item=>(item.name_en||item.name_local||item.name)===option.value);
+  if(match)option.dataset.adminId=match.id;
+ });
+ addSkipLocationOption(el);
+ return true;
+}
+
 async function requestNominatim(url){
  const wait=Math.max(0,1100-(Date.now()-nominatimLastRequest));
  if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
@@ -152,21 +187,12 @@ async function loadLocationLevel(level){
  const parentText=parentValues.join(", ");
  el.disabled=true;el.options[0].textContent="Loading locations…";
  let items=[];
- // India has a dependable built-in administrative list. Do not rely on
- // free-text geocoder results to discover its states and union territories.
- if(level.id==="destState"&&selectedCountryCode==="in"){
-  const indiaStates=[
-   "Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa",
-   "Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala",
-   "Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland",
-   "Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura",
-   "Uttar Pradesh","Uttarakhand","West Bengal",
-   "Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu",
-   "Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"
-  ];
-  addLocationOptions(el,indiaStates.map(name=>({name})));
-  addSkipLocationOption(el);
-  return;
+ // Load real administrative divisions (and their parent-child links)
+ // from the free, keyless Open Admin Data dataset when that level exists.
+ try{
+  if(await loadOpenAdminLevel(level,el))return;
+ }catch(error){
+  console.warn("Open administrative data unavailable; trying map search",error);
  }
  try{
   const queries=[level.search+" in "+parentText,parentText+" "+level.search];
