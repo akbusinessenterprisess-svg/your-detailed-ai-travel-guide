@@ -243,8 +243,11 @@ async function loadLocationLevel(level){
    items=fallback.map(item=>({name:locationItemName(item,level),lat:item.lat,lon:item.lon})).filter(item=>item.name);
   }
  }catch(error){}
- if(!items.length){
-  try{items=await loadOverpassChildren(level,parentText);}catch(error){console.warn("OpenStreetMap administrative lookup unavailable",error);}
+ if(locationLevels.findIndex(x=>x.id===level.id)>=2){
+  try{
+   const boundaryItems=await loadOverpassChildren(level,parentText);
+   if(boundaryItems.length)items=boundaryItems;
+  }catch(error){console.warn("OpenStreetMap administrative lookup unavailable",error);}
  }
  if(locationLoadTokens.get(level.id)!==token)return;
  el.options[0].textContent=level.placeholder;
