@@ -164,6 +164,38 @@ async function requestPhoton(query){
   return name?{name,lat:feature.geometry?.coordinates?.[1],lon:feature.geometry?.coordinates?.[0],address:p}:null;
  }).filter(Boolean);
 }
+
+async function loadOverpassChildren(level,parentText){
+ const params=new URLSearchParams({format:"jsonv2",addressdetails:"1",limit:"1",q:parentText});
+ if(selectedCountryCode)params.set("countrycodes",selectedCountryCode);
+ const parentResults=await requestNominatim("https://nominatim.openstreetmap.org/search?"+params.toString());
+ const parent=parentResults&&parentResults[0];
+ if(!parent||parent.osm_type!=="relation"||!parent.osm_id)return [];
+ const areaId=Number(parent.osm_id)+3600000000;
+ let selector="";
+ if(level.search==="sub-district")selector='relation(area.searchArea)["boundary"="administrative"]["admin_level"~"6|7|8"];';
+ else if(level.search==="city")selector='(node(area.searchArea)["place"~"city|town|village|hamlet"];way(area.searchArea)["place"~"city|town|village|hamlet"];relation(area.searchArea)["place"~"city|town|village|hamlet"];);';
+ else if(level.search==="neighbourhood")selector='(node(area.searchArea)["place"~"suburb|neighbourhood|quarter"];way(area.searchArea)["place"~"suburb|neighbourhood|quarter"];relation(area.searchArea)["place"~"suburb|neighbourhood|quarter"];);';
+ else selector='(node(area.searchArea)["place"~"village|hamlet|suburb|neighbourhood"];way(area.searchArea)["place"~"village|hamlet|suburb|neighbourhood"];relation(area.searchArea)["place"~"village|hamlet|suburb|neighbourhood"];);';
+ const query='[out:json][timeout:20];area('+areaId+')->.searchArea;'+selector+'out center tags 500;';
+ const endpoints=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+ for(const endpoint of endpoints){
+  try{
+   const response=await fetch(endpoint+"?data="+encodeURIComponent(query));
+   if(!response.ok)continue;
+   const data=await response.json();
+   const seen=new Set(),items=[];
+   (data.elements||[]).forEach(item=>{
+    const tags=item.tags||{},name=tags["name:en"]||tags.name||tags["name:local"];
+    const lat=item.lat??item.center?.lat,lon=item.lon??item.center?.lon;
+    if(!name||!Number.isFinite(lat)||!Number.isFinite(lon)||seen.has(name.toLowerCase()))return;
+    seen.add(name.toLowerCase());items.push({name,lat,lon});
+   });
+   if(items.length)return items;
+  }catch(error){}
+ }
+ return [];
+}
 function locationItemName(item,level){
  const a=item.address||{};let name=item.name||"";
  if(level.search==="state")name=a.state||a.province||name;
@@ -211,6 +243,9 @@ async function loadLocationLevel(level){
    items=fallback.map(item=>({name:locationItemName(item,level),lat:item.lat,lon:item.lon})).filter(item=>item.name);
   }
  }catch(error){}
+ if(!items.length){
+  try{items=await loadOverpassChildren(level,parentText);}catch(error){console.warn("OpenStreetMap administrative lookup unavailable",error);}
+ }
  if(locationLoadTokens.get(level.id)!==token)return;
  el.options[0].textContent=level.placeholder;
  addLocationOptions(el,items);
