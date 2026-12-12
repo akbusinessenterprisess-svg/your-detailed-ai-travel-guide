@@ -595,6 +595,9 @@ async function buildJourney(originText,destinationText,destinationArea){
    const h=document.createElement("strong");h.style.color="#f5d99e";h.textContent="Destination weather";
    const p=document.createElement("p");p.style.cssText="font-size:13px;color:#d2e0dc;margin:7px 0 0";p.textContent=(names[c.weather_code]||"Current conditions")+" · Now "+c.temperature_2m+"°C · Feels like "+c.apparent_temperature+"°C · Humidity "+c.relative_humidity_2m+"% · Wind "+c.wind_speed_10m+" km/h";
    card.append(h,p);
+   const weatherCredit=document.createElement("small");weatherCredit.style.cssText="display:block;margin-top:7px;color:#91a2ae;font-size:11px";
+   const weatherLink=document.createElement("a");weatherLink.href="https://open-meteo.com/";weatherLink.target="_blank";weatherLink.rel="noopener";weatherLink.textContent="Weather data by Open-Meteo";
+   weatherCredit.appendChild(weatherLink);card.appendChild(weatherCredit);
    const selectedDate=$("date").value;
    const forecastIndex=selectedDate&&Array.isArray(daily.time)?daily.time.indexOf(selectedDate):-1;
    if(forecastIndex>=0){
